@@ -49,7 +49,9 @@ static void kbd_open(void *data) {
         return;
     }
     bool was_active = SDL_IsTextInputActive();
-    if (app->ui.input.text_input_active && was_active) {
+    // Panel state reported by the compositor (SDL-webOS osk_input_panel_state); SDL_IsTextInputActive
+    // stays true after the user hides the keyboard, so it can't be used for this.
+    if (SDL_IsScreenKeyboardShown(app->ui.window)) {
         // Already shown: restarting would reset the keyboard and lose the character being typed.
         kbdctl_log("open: already open");
         return;
@@ -60,7 +62,7 @@ static void kbd_open(void *data) {
     app_start_text_input(&app->ui.input, 0, app->ui.height / 2 - 40, app->ui.width, 40);
     SDL_StartTextInput();
     session_screen_keyboard_opened(app->session);
-    kbdctl_log("open: ok (sdl was %d, now %d)", was_active, SDL_IsTextInputActive());
+    kbdctl_log("open: ok (text input was %d)", was_active);
 }
 
 static void kbd_close(void *data) {

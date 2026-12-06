@@ -138,7 +138,7 @@ void stream_input_handle_key(stream_input_t *input, const SDL_KeyboardEvent *eve
         return;
     }
     app_ui_input_t *ui_input = &input->session->app->ui.input;
-    if (ui_input->text_input_active && SDL_IsTextInputActive()) {
+    if (SDL_IsScreenKeyboardShown(input->session->app->ui.window)) {
         // Soft keyboard is shown. Its Backspace/Enter arrive as key events and must reach the host;
         // the remote's Back only closes the keyboard, so don't send it to the host as Escape.
         kbdctl_log("key scancode=%d state=%d keyCode=%d (soft keyboard active)",
@@ -476,7 +476,7 @@ void stream_input_handle_key(stream_input_t *input, const SDL_KeyboardEvent *eve
 
 void stream_input_handle_text(stream_input_t *input, const SDL_TextInputEvent *event) {
 #if TARGET_WEBOS
-    bool soft_keyboard = SDL_IsTextInputActive();
+    bool soft_keyboard = SDL_IsScreenKeyboardShown(input->session->app->ui.window);
     kbdctl_log("text '%s' soft=%d keydown_count=%d", event->text, soft_keyboard, keydown_count);
 #else
     bool soft_keyboard = false;
