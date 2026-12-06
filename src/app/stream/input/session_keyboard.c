@@ -11,6 +11,10 @@
 
 #include "vk.h"
 
+#if TARGET_WEBOS
+#include "platform/webos/kbdctl_webos.h"
+#endif
+
 enum KeyCombo {
     KeyComboQuit,
     KeyComboUngrabInput,
@@ -130,6 +134,15 @@ void stream_input_handle_key(stream_input_t *input, const SDL_KeyboardEvent *eve
 #if TARGET_WEBOS
     if (stream_input_webos_intercept_remote_keys(input, event, &keyCode)) {
         return;
+    }
+    if (SDL_IsTextInputActive()) {
+        // Soft keyboard is shown: remote keys drive the keyboard, not the host.
+        // Only let releases through for keys the host still sees as pressed.
+        kbdctl_log("key scancode=%d state=%d (soft keyboard active, keydown_count=%d)",
+                   event->keysym.scancode, event->state, keydown_count);
+        if (event->state == SDL_PRESSED || keydown_count <= 0) {
+            return;
+        }
     }
 #endif
     char modifiers;
@@ -427,7 +440,9 @@ void stream_input_handle_key(stream_input_t *input, const SDL_KeyboardEvent *eve
         if (event->state == SDL_PRESSED) {
             keydown_count++;
         } else if (event->state == SDL_RELEASED) {
-            keydown_count--;
+            if (keydown_count > 0) {
+                keydown_count--;
+            }
         }
         LiSendKeyboardEvent(0x8000 | keyCode,
                             event->state == SDL_PRESSED ? KEY_ACTION_DOWN : KEY_ACTION_UP,
@@ -451,7 +466,14 @@ void stream_input_handle_key(stream_input_t *input, const SDL_KeyboardEvent *eve
 }
 
 void stream_input_handle_text(stream_input_t *input, const SDL_TextInputEvent *event) {
-    if (keydown_count) {
+#if TARGET_WEBOS
+    bool soft_keyboard = SDL_IsTextInputActive();
+    kbdctl_log("text '%s' soft=%d keydown_count=%d", event->text, soft_keyboard, keydown_count);
+#else
+    bool soft_keyboard = false;
+#endif
+    // Text from the soft keyboard arrives while the remote's OK key is still held: don't drop it.
+    if (keydown_count && !soft_keyboard) {
         commons_log_verbose("Input", "Ignoring duplicated text input %s. Pressed keys: %d", event->text, keydown_count);
         return;
     }
