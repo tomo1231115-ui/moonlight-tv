@@ -44,8 +44,8 @@ void kbdctl_log(const char *fmt, ...) {
 
 static void kbd_open(void *data) {
     app_t *app = data;
-    if (app->session == NULL || app_ui_is_opened(&app->ui)) {
-        kbdctl_log("open: ignored (no session or UI shown)");
+    if (app->session == NULL) {
+        kbdctl_log("open: ignored (no session)");
         return;
     }
     app_start_text_input(&app->ui.input, 0, app->ui.height / 2 - 40, app->ui.width, 40);
