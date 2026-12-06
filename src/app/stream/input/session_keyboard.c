@@ -13,6 +13,8 @@
 
 #if TARGET_WEBOS
 #include "platform/webos/kbdctl_webos.h"
+#include "stream/session_priv.h"
+#include "ui/ui_input.h"
 #endif
 
 enum KeyCombo {
@@ -135,12 +137,19 @@ void stream_input_handle_key(stream_input_t *input, const SDL_KeyboardEvent *eve
     if (stream_input_webos_intercept_remote_keys(input, event, &keyCode)) {
         return;
     }
-    if (SDL_IsTextInputActive()) {
+    app_ui_input_t *ui_input = &input->session->app->ui.input;
+    if (ui_input->text_input_active && SDL_IsTextInputActive()) {
         // Soft keyboard is shown. Its Backspace/Enter arrive as key events and must reach the host;
         // the remote's Back only closes the keyboard, so don't send it to the host as Escape.
         kbdctl_log("key scancode=%d state=%d keyCode=%d (soft keyboard active)",
                    event->keysym.scancode, event->state, keyCode);
         if (keyCode == VK_ESCAPE) {
+            if (event->state == SDL_RELEASED) {
+                // Back closes the webOS keyboard; keep our state in sync.
+                app_stop_text_input(ui_input);
+                session_screen_keyboard_closed(input->session);
+                kbdctl_log("back: keyboard closed");
+            }
             return;
         }
     }

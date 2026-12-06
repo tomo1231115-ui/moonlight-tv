@@ -48,9 +48,14 @@ static void kbd_open(void *data) {
         kbdctl_log("open: ignored (no session)");
         return;
     }
+    bool was_active = SDL_IsTextInputActive();
+    // SDL may report text input as active without the keyboard shown (e.g. right after start);
+    // restart it so webOS actually shows the keyboard (the overlay button does stop -> start too).
+    SDL_StopTextInput();
     app_start_text_input(&app->ui.input, 0, app->ui.height / 2 - 40, app->ui.width, 40);
+    SDL_StartTextInput();
     session_screen_keyboard_opened(app->session);
-    kbdctl_log("open: ok");
+    kbdctl_log("open: ok (sdl was %d, now %d)", was_active, SDL_IsTextInputActive());
 }
 
 static void kbd_close(void *data) {
