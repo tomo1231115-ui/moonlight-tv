@@ -49,6 +49,11 @@ static void kbd_open(void *data) {
         return;
     }
     bool was_active = SDL_IsTextInputActive();
+    if (app->ui.input.text_input_active && was_active) {
+        // Already shown: restarting would reset the keyboard and lose the character being typed.
+        kbdctl_log("open: already open");
+        return;
+    }
     // SDL may report text input as active without the keyboard shown (e.g. right after start);
     // restart it so webOS actually shows the keyboard (the overlay button does stop -> start too).
     SDL_StopTextInput();
