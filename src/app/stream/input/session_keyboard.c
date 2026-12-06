@@ -136,11 +136,11 @@ void stream_input_handle_key(stream_input_t *input, const SDL_KeyboardEvent *eve
         return;
     }
     if (SDL_IsTextInputActive()) {
-        // Soft keyboard is shown: remote keys drive the keyboard, not the host.
-        // Only let releases through for keys the host still sees as pressed.
-        kbdctl_log("key scancode=%d state=%d (soft keyboard active, keydown_count=%d)",
-                   event->keysym.scancode, event->state, keydown_count);
-        if (event->state == SDL_PRESSED || keydown_count <= 0) {
+        // Soft keyboard is shown. Its Backspace/Enter arrive as key events and must reach the host;
+        // the remote's Back only closes the keyboard, so don't send it to the host as Escape.
+        kbdctl_log("key scancode=%d state=%d keyCode=%d (soft keyboard active)",
+                   event->keysym.scancode, event->state, keyCode);
+        if (keyCode == VK_ESCAPE) {
             return;
         }
     }
