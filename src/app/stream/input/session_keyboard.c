@@ -143,7 +143,7 @@ void stream_input_handle_key(stream_input_t *input, const SDL_KeyboardEvent *eve
         // the remote's Back only closes the keyboard, so don't send it to the host as Escape.
         kbdctl_log("key scancode=%d state=%d keyCode=%d (soft keyboard active)",
                    event->keysym.scancode, event->state, keyCode);
-        if (keyCode == VK_ESCAPE) {
+        if (keyCode == VK_F14) {
             if (event->state == SDL_RELEASED) {
                 // Back closes the webOS keyboard; keep our state in sync.
                 app_stop_text_input(ui_input);

@@ -27,14 +27,13 @@ bool stream_input_webos_intercept_remote_keys(stream_input_t *input, const SDL_K
             }
             return true;
         }
-        case SDL_SCANCODE_WEBOS_HOME: {
-            if (event->state == SDL_RELEASED) {
-                app_webos_open_ribbon();
-            }
-            return true;
-        }
+        case SDL_SCANCODE_WEBOS_HOME:
+            // Home goes to the host as F13 (the PC media center shows its launcher); needs syskey_capture.
+            *keyCode = VK_F13;
+            return false;
         case SDL_SCANCODE_WEBOS_BACK:
-            *keyCode = VK_ESCAPE /* SDL_SCANCODE_ESCAPE */;
+            // Back goes to the host as F14: the PC side decides (launcher/browser back, Escape elsewhere).
+            *keyCode = VK_F14;
             return false;
         case SDL_SCANCODE_WEBOS_CH_UP:
             *keyCode = VK_PRIOR /* SDL_SCANCODE_PAGEUP */;
