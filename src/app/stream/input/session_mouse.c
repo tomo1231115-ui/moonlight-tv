@@ -52,7 +52,12 @@ void stream_input_handle_mwheel(stream_input_t *input, const SDL_MouseWheelEvent
         return;
     }
     if (event->y != 0) {
+#if TARGET_WEBOS
+        // LG Magic Remote reports its scroll wheel with the opposite sign (wheel down scrolled the PC up).
+        LiSendScrollEvent((signed char) -event->y);
+#else
         LiSendScrollEvent((signed char) event->y);
+#endif
     }
     if (event->x != 0) {
         LiSendHScrollEvent((signed char) event->x);
