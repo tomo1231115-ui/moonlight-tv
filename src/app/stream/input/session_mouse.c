@@ -8,10 +8,6 @@
 #include <Limelight.h>
 #include <SDL.h>
 
-#if TARGET_WEBOS
-#include "platform/webos/app_webos.h"
-#endif
-
 void stream_input_handle_mbutton(stream_input_t *input, const SDL_MouseButtonEvent *event) {
     (void) input;
     int button;
@@ -50,16 +46,11 @@ void stream_input_handle_mbutton(stream_input_t *input, const SDL_MouseButtonEve
 }
 
 void stream_input_handle_mwheel(stream_input_t *input, const SDL_MouseWheelEvent *event) {
+    (void) input;
     if (event->which == SDL_TOUCH_MOUSEID && LiGetHostFeatureFlags() & LI_FF_PEN_TOUCH_EVENTS) {
         // Don't send mouse events from touch devices if the host supports pen/touch events
         return;
     }
-#if TARGET_WEBOS
-    // Like the native LG UI: scrolling (as well as the arrow keys) hides the Magic Remote pointer.
-    if (!SDL_IsScreenKeyboardShown(input->session->app->ui.window)) {
-        SDL_webOSCursorVisibility(SDL_FALSE);
-    }
-#endif
     if (event->y != 0) {
 #if TARGET_WEBOS
         // LG Magic Remote reports its scroll wheel with the opposite sign (wheel down scrolled the PC up).

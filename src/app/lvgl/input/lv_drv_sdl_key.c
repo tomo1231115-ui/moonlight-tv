@@ -271,7 +271,9 @@ static void webos_key_input_mode(app_ui_input_t *input, const SDL_KeyboardEvent 
         case SDLK_DOWN:
         case SDLK_LEFT:
         case SDLK_RIGHT: {
-            if (!SDL_IsScreenKeyboardShown(input->ui->window)) {
+            // Not while streaming: a forced hide keeps the Magic Remote from waking the pointer when shaken
+            // (no motion for ~1-2 min, measured 2026-12-19). webOS hides the pointer on arrow keys by itself.
+            if (input->ui->app->session == NULL && !SDL_IsScreenKeyboardShown(input->ui->window)) {
                 SDL_webOSCursorVisibility(SDL_FALSE);
             }
             break;
